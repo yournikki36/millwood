@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Millwood: Prologue</title>
+<style>
+  :root {
+    --bg: #0c0f0e;
+    --bg2: #121715;
+    --ink: #d8d5c9;
+    --ink-dim: #9a978a;
+    --accent: #b08d4f;
+    --accent-dim: #6e5a33;
+    --choice-bg: #171d1a;
+    --choice-hover: #1f2723;
+    --line: #2a322d;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(1200px 700px at 50% -10%, #1a211d 0%, var(--bg) 55%) fixed, var(--bg);
+    color: var(--ink);
+    font-family: Georgia, "Times New Roman", serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  header {
+    width: 100%;
+    max-width: 760px;
+    padding: 28px 24px 0 24px;
+    text-align: center;
+  }
+  header .kicker {
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+  }
+  header h1 {
+    margin: 8px 0 2px 0;
+    font-size: 40px;
+    font-weight: normal;
+    letter-spacing: 6px;
+    color: var(--ink);
+  }
+  header .sub {
+    font-style: italic;
+    color: var(--ink-dim);
+    font-size: 15px;
+    margin-bottom: 14px;
+  }
+  #chapterline {
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    padding: 8px 0;
+    min-height: 16px;
+  }
+  main {
+    width: 100%;
+    max-width: 760px;
+    padding: 30px 24px 10px 24px;
+    flex: 1;
+  }
+  #story {
+    font-size: 19px;
+    line-height: 1.75;
+    animation: fadein 0.6s ease;
+  }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  #story p { margin: 0 0 18px 0; }
+  #story p.variant { color: #c6c2b2; }
+  #story .dialogue { color: #e6e2d2; }
+  #story .years {
+    text-align: center;
+    font-size: 30px;
+    letter-spacing: 8px;
+    color: var(--accent);
+    margin: 26px 0;
+  }
+  #story .endmark {
+    text-align: center;
+    color: var(--ink-dim);
+    font-style: italic;
+    margin-top: 30px;
+  }
+  #choices { margin-top: 26px; display: flex; flex-direction: column; gap: 10px; }
+  button.choice {
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: 15px;
+    text-align: left;
+    background: var(--choice-bg);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--accent-dim);
+    padding: 13px 16px;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  button.choice:hover, button.choice:focus {
+    background: var(--choice-hover);
+    border-left-color: var(--accent);
+    outline: none;
+  }
+  button.choice .hint {
+    display: block;
+    font-size: 12px;
+    color: var(--ink-dim);
+    margin-top: 3px;
+    font-style: italic;
+    font-family: Georgia, serif;
+  }
+  footer {
+    width: 100%;
+    max-width: 760px;
+    padding: 18px 24px 30px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid var(--line);
+    margin-top: 26px;
+  }
+  footer .note {
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+  }
+  #restart {
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    background: none;
+    border: 1px solid var(--line);
+    color: var(--ink-dim);
+    padding: 8px 14px;
+    cursor: pointer;
+  }
+  #restart:hover { color: var(--ink); border-color: var(--accent-dim); }
+  ul.recap {
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--ink-dim);
+    padding-left: 20px;
+  }
+  ul.recap li { margin-bottom: 6px; }
+  @media (max-width: 560px) {
+    header h1 { font-size: 30px; letter-spacing: 4px; }
+    #story { font-size: 17px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">An interactive prologue</div>
+  <h1>MILLWOOD</h1>
+  <div class="sub">Adapted from the novel draft by Cody Moore</div>
+  <div id="chapterline">2025</div>
+</header>
+<main>
+  <div id="story"></div>
+  <div id="choices"></div>
+</main>
+<footer>
+  <div class="note">A work of fiction. Any resemblance is the town's fault.</div>
+  <button id="restart" type="button">Start over</button>
+</footer>
+<script>
+"use strict";
+
+// State: flags set by choices, plus a log of what the player picked,
+// shown back at the end of the prologue.
+var state = {};
+var picked = [];
+
+function setFlag(name, label) {
+  state[name] = true;
+  if (label) { picked.push(label); }
+}
+
+// Each scene: chapter (header line), text (array of paragraphs; a paragraph
+// may be {t: "...", if: "flagname"} or {t: "...", ifnot: "flagname"} or
+// {t: "...", variant: true}), choices (array of {label, hint, go, set, log}).
+var scenes = {
+
+/* ---------------- Part One: The Lake, 2025 ---------------- */
+
+cold1: {
+  chapter: "2025 · The Lake",
+  text: [
+    "He sat in the cold morning air, staying as still and silent as possible. Waist-deep in a foot of water and mud, hidden by reeds that towered over his head.",
+    "In his camo waders he did not feel the cold. Matching jacket. Matching beanie. His face smeared with black paint. The only thing that might give him away was the fog of his breath.",
+    "Across his lap sat a twelve-gauge pump shotgun. Most people on the lake this time of year were there to hunt ducks.",
+    "He was not after ducks today. He had other plans."
+  ],
+  choices: [
+    { label: "Watch the trail", hint: "Keep your eyes where he will come from.", go: "cold2", set: "watch", log: "At the lake, you kept your eyes on the trail." },
+    { label: "Listen to the lake", hint: "Sound carries over water. Let it tell you first.", go: "cold2", set: "listen", log: "At the lake, you trusted your ears over your eyes." },
+    { label: "Slow your breathing", hint: "The fog of your breath is the only thing that can betray you.", go: "cold2", set: "breathe", log: "At the lake, you fought your own breath to stay hidden." }
+  ]
+},
+
+cold2: {
+  chapter: "2025 · The Lake",
+  text: [
+    { t: "An hour passed. The trail stayed empty, and you watched it the way a man watches a door he already knows will open.", if: "watch", variant: true },
+    { t: "An hour passed. Ducks muttered somewhere out on the water. A fish jumped once. You counted sounds the way other men count money.", if: "listen", variant: true },
+    { t: "An hour passed. In through the nose. Out slow. The little clouds of your breath thinned until they were almost nothing.", if: "breathe", variant: true },
+    "Then, footsteps. On the trail, a few feet away.",
+    "Staying perfectly still, he watched. And then it finally happened. Ryan Stanton walked into view.",
+    "Camo, like his. A shotgun of his own, carried easy. A young man looking lost in thought, the way young men do when the woods are quiet and life has not yet told them anything they did not want to hear.",
+    "There was no way Ryan would notice him in the reeds."
+  ],
+  choices: [
+    { label: "Raise the shotgun now", hint: "While he is still walking toward your spot.", go: "cold3a", log: "You raised the gun early." },
+    { label: "Wait until he passes", hint: "Let him get all the way past the reeds.", go: "cold3b", log: "You waited until Ryan had walked past." }
+  ]
+},
+
+cold3a: {
+  chapter: "2025 · The Lake",
+  text: [
+    "The gun came up slow, the way he had practiced it in his head a hundred times. Bead settling. Breath going quiet all on its own.",
+    "Ryan never looked up. Whatever he was thinking about, it was somewhere far from this trail, far from this lake.",
+    "He was almost past the reeds now. Almost clear of it."
+  ],
+  choices: [
+    { label: "Take the shot", go: "cold4" },
+    { label: "Call his name first", hint: "Some part of you wants him to know.", go: "cold_call" }
+  ]
+},
+
+cold3b: {
+  chapter: "2025 · The Lake",
+  text: [
+    "Ryan walked slowly past the hiding spot, close enough to hear the mud suck at his boots. Close enough that it would have been easy.",
+    "The shotgun stayed down. One more step. Two. His back was to the reeds now, and the morning was about to let him walk out of it.",
+    "Then Ryan stopped. He patted at his pockets, annoyed, the way a man does when he has forgotten something back at the truck. He started to turn around."
+  ],
+  choices: [
+    { label: "Take the shot", go: "cold4" },
+    { label: "Call his name first", hint: "Some part of you wants him to know.", go: "cold_call" }
+  ]
+},
+
+cold_call: {
+  chapter: "2025 · The Lake",
+  text: [
+    "It came out of him before he had decided anything. Not loud. Just a name, said the way you would say it across a kitchen table.",
+    { t: "\"Ryan.\"", dialogue: true },
+    "Ryan turned, frowning, squinting at the reeds. For one second he was just a kid trying to place a voice. He opened his mouth to answer.",
+    "The shotgun came up to the shoulder on its own, the way it had been rehearsed, and the choice stopped being a choice."
+  ],
+  choices: [
+    { label: "Boom", go: "cold4", log: "You called Ryan's name before the shot. He died knowing a voice, if not a face." }
+  ]
+},
+
+cold4: {
+  chapter: "2025 · The Lake",
+  text: [
+    "Boom. That was that.",
+    "The sound echoed across the water, bouncing off the distant trees. Then, silence. No birds chirping. No whistling wings. Just the sound of the water lapping against his waders and the ringing in his ears.",
+    "He waited for a shout. A groan. Anything.",
+    "None came."
+  ],
+  choices: [
+    { label: "Stay in the reeds and listen", hint: "Do not move. Not yet.", go: "cold5", set: "stayed", log: "After the shot, you stayed in the reeds a long time, listening." },
+    { label: "Count to sixty, then look", hint: "Give the lake a full minute to tell the truth.", go: "cold5", set: "counted", log: "After the shot, you counted to sixty before you let yourself look." }
+  ]
+},
+
+cold5: {
+  chapter: "2025 · The Lake",
+  text: [
+    { t: "He stayed down in the water until his legs went numb under the waders, until the ringing faded and the lake sounded like a lake again. Nothing out there was coming to help Ryan Stanton. Nothing had seen. That had been the whole point of the reeds.", if: "stayed", variant: true },
+    { t: "Sixty. He raised his head slow. The trail was the way he had left it, except for the shape on it that had not been there an hour ago. The lake kept lapping at his waders, patient as anything.", if: "counted", variant: true },
+    "A boy does not end up on a trail like that for no reason. Reasons have roots, and roots go down through years.",
+    "To understand the shape on that trail, you have to go back. Back before the money finished changing everything. Back to when Greg Stanton was still just a man who was good with numbers, and Emma had not yet passed the bar, and Ryan was three years old and the whole future was still unwritten."
+  ],
+  choices: [
+    { label: "Go back", hint: "Millwood, and everything that made it. 2003.", go: "town1" }
+  ]
+},
+
+/* ---------------- Part Two: 2003 ---------------- */
+
+town1: {
+  chapter: "2003 · Millwood",
+  text: [
+    { t: "2003", years: true },
+    "Millwood earned its name honestly. A big mill went up there back when timber was booming, workers built homes around it, and before long there was a town.",
+    "When the mill closed, ten years gone now, it was a blow the town never really got over. Other businesses folded. People drifted off to bigger cities for work. For a while it honestly looked like Millwood might just be abandoned.",
+    "That was when Greg Stanton took notice of the place. But Greg is getting ahead of the story. First, there is the name over everything. Stanton."
+  ],
+  choices: [
+    { label: "Ask about the money", hint: "What people in Millwood say when the Stantons come up.", go: "town_money", log: "In Millwood, you asked about the money first." },
+    { label: "Ask about the land", hint: "Buildings, parcels, and a rumor about a resort.", go: "town_land", log: "In Millwood, you asked about the land first." },
+    { label: "Skip ahead to Greg", hint: "The man himself, before all of it.", go: "greg1" }
+  ]
+},
+
+town_money: {
+  chapter: "2003 · Millwood",
+  text: [
+    "Ryan's family was, without a doubt, the wealthiest in town. Rumors had swirled for years about exactly how much they had. Usually people just said millions. Some whispered hundreds of millions.",
+    "It did not really matter. They just had more than anyone else. And what mattered most was not the number anyway. It was the power that came walking in behind it."
+  ],
+  choices: [
+    { label: "And the land?", go: "town_land" },
+    { label: "Now Greg", go: "greg1" }
+  ]
+},
+
+town_land: {
+  chapter: "2003 · Millwood",
+  text: [
+    "The Stantons were the largest landowners in Millwood, and more or less the reason the town was doing as well as it was. They had built and leased out several new buildings, and a wave of new businesses had followed the money in.",
+    "There was also talk of a resort, out on one of the big parcels they owned on the river. A resort like that would change Millwood forever.",
+    "Some said not for the better."
+  ],
+  choices: [
+    { label: "Now Greg", go: "greg1" }
+  ]
+},
+
+greg1: {
+  chapter: "2003 · Greg",
+  text: [
+    "Greg Stanton had been a very successful hedge fund manager, and even in college it was clear he was going to be. He just had a way with money and numbers. They made sense to him. He could read the markets better than anyone, it seemed, and he made a lot of people extremely rich.",
+    "By forty-five he had made enough to retire easy. But that is the end of the road. Back at Stanford, he was just a focused kid who was too busy for everything. Besides Emma.",
+    "He met her his first year. She was aiming at law school: smart, quick-witted, beautiful. Nobody had ever made him feel the way she did. And what made her perfect, for a man like Greg, was that she understood the value of time. She was just as driven as he was."
+  ],
+  choices: [
+    { label: "Lunches, when they could", hint: "Stolen hours between classes and deadlines.", go: "greg2", set: "lunches", log: "Greg and Emma started the practical way: lunches, whenever they could." },
+    { label: "Texts, late at night", hint: "Two busy people, talking in the margins of the day.", go: "greg2", set: "texts", log: "Greg and Emma started in the margins: texts, late at night." }
+  ]
+},
+
+greg2: {
+  chapter: "2003 · Greg and Emma",
+  text: [
+    { t: "They grabbed lunch or dinner when they were free, and never anything more than that. Both of them knew they would end up together, and neither one was worried about rushing it.", if: "lunches", variant: true },
+    { t: "They talked often, usually through text, in the small hours and the spare minutes. Neither one pushed for more. Both of them knew they would end up together, and neither one was worried about rushing it.", if: "texts", variant: true },
+    "Greg got recruited fast after graduating. Emma went on to law school. Years went by like that, both of them busy, both of them still in touch, the thing between them patient as a savings account.",
+    "Then Emma graduated. Greg was there that night, cheering her on, and he would never forget what happened when she came out of the ceremony and saw him waiting."
+  ],
+  choices: [
+    { label: "Watch it happen", go: "grad1" }
+  ]
+},
+
+grad1: {
+  chapter: "2003 · Graduation Night",
+  text: [
+    "She came out and spotted him, and she ran. Wrapped her arms around him and pulled him in for a long kiss, right there in front of everybody.",
+    "Then she smiled, looked him in the eyes, and said it laughing:",
+    { t: "\"So, when are we getting married?\"", dialogue: true }
+  ],
+  choices: [
+    { label: "\"Soon,\" Greg says, grinning like an idiot", go: "grad2a", log: "On graduation night, Greg answered Emma with a grin and a promise: soon." },
+    { label: "\"You tell me,\" Greg says", go: "grad2b", log: "On graduation night, Greg turned the question back on Emma, and she loved him for it." },
+    { label: "Greg says nothing at all", hint: "Some moments are too big for a man who is good with numbers.", go: "grad2c", log: "On graduation night, Greg was speechless, and Emma had to rescue him." }
+  ]
+},
+
+grad2a: {
+  chapter: "2003 · Graduation Night",
+  text: [
+    "\"Soon\" came out of him before he had even thought it through, and her laugh told him it was the right answer anyway.",
+    "Four weeks later, Greg proposed properly. The engagement ring was the first big purchase of his life."
+  ],
+  choices: [ { label: "Four weeks later", go: "exam1" } ]
+},
+
+grad2b: {
+  chapter: "2003 · Graduation Night",
+  text: [
+    "\"You tell me\" made her laugh harder, because of course he would hand the biggest decision of his life to the one person he trusted to make it.",
+    "Four weeks later, Greg proposed properly. The engagement ring was the first big purchase of his life."
+  ],
+  choices: [ { label: "Four weeks later", go: "exam1" } ]
+},
+
+grad2c: {
+  chapter: "2003 · Graduation Night",
+  text: [
+    "Greg Stanton, who could read a market the way other men read weather, stood there with nothing at all to say. Emma laughed, kissed him again, and let him off the hook.",
+    "Four weeks later, he found the words, and the ring. The engagement ring was the first big purchase of his life."
+  ],
+  choices: [ { label: "Four weeks later", go: "exam1" } ]
+},
+
+exam1: {
+  chapter: "2003 · The Bar Exam",
+  text: [
+    "Life moved fast after that. Emma moved in within days of the proposal. Her mom took over the wedding planning, and Emma put her head down to study for the bar exam. Just under three months to prepare. Most of her focus went to it, right up until she went to bed each night.",
+    "Greg did not mind. He understood busy. He took it on himself to have dinner ready when she surfaced, which mostly meant ordering takeout. Chinese or Thai, usually.",
+    "Three months flew by, and then it was test day. The bar exam was honestly the first time Emma ever felt truly worried. Everything she had worked toward for years came down to this.",
+    "You could see it on her that morning. The weight of it. She just looked tired, almost beaten, before she had even left the house.",
+    "Greg handed her her coffee."
+  ],
+  choices: [
+    { label: "\"You are going to do awesome, Em. And you know it.\"", hint: "Say it like it is already a fact.", go: "exam2", set: "fact", log: "On bar exam morning, you told Emma the result like it was already a fact." },
+    { label: "Just hold her for a minute", hint: "No speech. She has had enough words.", go: "exam2", set: "hold", log: "On bar exam morning, you skipped the speech and just held Emma." },
+    { label: "\"Whatever happens, we are good.\"", hint: "Take the weight off the exam itself.", go: "exam2", set: "good", log: "On bar exam morning, you told Emma that whatever happened, the two of you were good." }
+  ]
+},
+
+exam2: {
+  chapter: "2003 · The Bar Exam",
+  text: [
+    { t: "\"You are going to do awesome, Em, and you know it,\" Greg said. \"Seriously. You are the smartest person I have ever met. It takes a month or two before you know the results. After tomorrow, let's just forget about it all and take a breath.\"", if: "fact", variant: true },
+    { t: "Greg grabbed her and pulled her into a tight hug and just held on. \"Smartest person I have ever met,\" he said into her hair. \"That is not changing today. Now go. We are going out to celebrate this weekend. I have it all planned.\"", if: "hold", variant: true },
+    { t: "\"Listen to me. Whatever happens in that room, we are good,\" Greg said. \"You are the smartest person I have ever met. The exam does not get a vote on that.\" He handed her the coffee and kissed her quick. \"Now go. We celebrate this weekend.\"", if: "good", variant: true },
+    { t: "\"I love you,\" she said. \"Thank you, babe. Have a good day at work.\"", dialogue: true },
+    "They kissed once more. Greg grabbed his keys and was out the door.",
+    "The exam was a two-day event, six hours of testing each day. Emma had been picturing this moment for years: walking in composed and confident, nailing every part of it. She did not feel composed. She did not feel confident. She took a drink of her coffee, and damn, he made good coffee. Then she grabbed her bag and her keys and headed out herself."
+  ],
+  choices: [
+    { label: "Eight hours later", hint: "Greg's phone buzzes.", go: "exam3" }
+  ]
+},
+
+exam3: {
+  chapter: "2003 · The Text",
+  text: [
+    "Eight hours later, Greg got a text.",
+    { t: "\"It's over.\"", dialogue: true },
+    "Two words, and he could hear how worn out she was through the screen. He smiled anyway. He knew she had done well. He knew she was going to be an amazing lawyer soon.",
+    "He also knew she was going to be an incredible wife."
+  ],
+  choices: [
+    { label: "Reply: \"Knew it. Come home.\"", go: "napa1", log: "To Emma's two-word text, you answered like a man who never doubted her." },
+    { label: "Reply: \"Napa. This weekend. Already booked.\"", go: "napa1", log: "You answered Emma's text with the weekend Greg had planned all along: Napa." },
+    { label: "Call her instead", hint: "Two words deserve a voice.", go: "napa1", log: "You did not text back. You called, so Emma could hear it in your voice." }
+  ]
+},
+
+napa1: {
+  chapter: "2003 · Napa",
+  text: [
+    "That weekend Greg had booked a stay in Napa Valley, at a very nice resort. Only a two-hour drive from their place, and it felt like a whole new world.",
+    "It was the first time since becoming adults that either of them honestly just let go. No worrying about work or school. No mentally planning out the next several weeks. Just each other's company, in the present, which was a place neither of them visited much."
+  ],
+  choices: [
+    { label: "Wine tasting", hint: "Vineyards, and nowhere to be.", go: "napa2a" },
+    { label: "The hot tub, doing nothing", hint: "The most radical thing either of them owns: free time.", go: "napa2b" },
+    { label: "Dinner, the good stuff", hint: "Incredible food, and Emma actually tasting it.", go: "napa2c" }
+  ]
+},
+
+napa2a: {
+  chapter: "2003 · Napa",
+  text: [
+    "They went tasting and did not keep score of the wines the way Greg kept score of everything else. Emma laughed at him for swirling his glass like he had seen in a movie, and he did not mind being laughed at. That was new."
+  ],
+  choices: [ { label: "And then", go: "end1" } ]
+},
+
+napa2b: {
+  chapter: "2003 · Napa",
+  text: [
+    "They sat in the hot tub until their fingers wrinkled and the sky went the color of the wine. Emma said she could not remember the last time her brain had been this quiet. Greg said he could not either. Neither of them reached for a phone."
+  ],
+  choices: [ { label: "And then", go: "end1" } ]
+},
+
+napa2c: {
+  chapter: "2003 · Napa",
+  text: [
+    "The food was incredible, course after course, and for once Emma was not reading anything, studying anything, or preparing for anything. She was just there, across the table, happy. Greg watched her and thought: this. Whatever comes next, it starts from this."
+  ],
+  choices: [ { label: "And then", go: "end1" } ]
+},
+
+end1: {
+  chapter: "2003 · What Came After",
+  text: [
+    "Emma, of course, passed the bar.",
+    "She had several job offers and took one at a new tech startup in the health sector. She loved it. Six-figure salary, stock options, and work that was not just boring legal work. She was helping a company grow.",
+    "That is also when Emma found out she could be ruthless, as well.",
+    "The wedding would come the next summer, in a garden in Napa, under a stone gazebo wrapped in roses. Oregon would come later, and Millwood after that, and the money, and the land, and the resort that would change the town forever.",
+    "And twenty-two years after a graduation-night kiss, a young man would walk a trail by a lake in the cold morning, lost in thought, while somebody waited in the reeds.",
+    "But that is the rest of the book."
+  ],
+  choices: [
+    { label: "Return to the lake", hint: "One last look at 2025.", go: "lake_return" },
+    { label: "Read your choices back", hint: "See the shape of the story you just walked.", go: "recap" }
+  ]
+},
+
+lake_return: {
+  chapter: "2025 · The Lake",
+  text: [
+    "The lake, again. The reeds. The water lapping at a pair of waders, patient as anything.",
+    "He had a name, the man in the reeds. The town would learn it eventually. Towns always do. Millwood had been built on a mill, and kept alive by Stanton money, and it was about to learn what the money had cost.",
+    "For now there was only the ringing in his ears, going quiet, and the long walk back to the truck through the cold."
+  ],
+  choices: [
+    { label: "Read your choices back", go: "recap" }
+  ]
+},
+
+recap: {
+  chapter: "End of the Prologue",
+  recap: true,
+  text: [
+    "That is where the prologue ends: a shot on a lake in 2025, and the long road back to 2003 that explains how everyone got there.",
+    "The rest of Millwood is still being written. Greg and Emma's wedding, the trip to Oregon, the money moving into town, and everything it dragged in behind it."
+  ],
+  choices: [
+    { label: "Play it again", hint: "Different choices, same lake.", go: "__restart" }
+  ]
+}
+
+};
+
+var storyEl = document.getElementById("story");
+var choicesEl = document.getElementById("choices");
+var chapterEl = document.getElementById("chapterline");
+
+function paraVisible(p) {
+  if (typeof p === "string") { return true; }
+  if (p.if && !state[p.if]) { return false; }
+  if (p.ifnot && state[p.ifnot]) { return false; }
+  return true;
+}
+
+function render(id) {
+  if (id === "__restart") { restart(); return; }
+  var scene = scenes[id];
+  if (!scene) { return; }
+  chapterEl.textContent = scene.chapter || "";
+  storyEl.innerHTML = "";
+  choicesEl.innerHTML = "";
+
+  scene.text.forEach(function (p) {
+    if (!paraVisible(p)) { return; }
+    var el = document.createElement("p");
+    if (typeof p === "string") {
+      el.textContent = p;
+    } else {
+      el.textContent = p.t;
+      if (p.variant) { el.className = "variant"; }
+      if (p.dialogue) { el.className = "dialogue"; }
+      if (p.years) { el.className = "years"; }
+    }
+    storyEl.appendChild(el);
+  });
+
+  if (scene.recap) {
+    var h = document.createElement("p");
+    h.textContent = "The road you took:";
+    storyEl.appendChild(h);
+    var ul = document.createElement("ul");
+    ul.className = "recap";
+    picked.forEach(function (item) {
+      var li = document.createElement("li");
+      li.textContent = item;
+      ul.appendChild(li);
+    });
+    storyEl.appendChild(ul);
+    var end = document.createElement("p");
+    end.className = "endmark";
+    end.textContent = "End of the prologue.";
+    storyEl.appendChild(end);
+  }
+
+  scene.choices.forEach(function (c) {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "choice";
+    btn.textContent = c.label;
+    if (c.hint) {
+      var hint = document.createElement("span");
+      hint.className = "hint";
+      hint.textContent = c.hint;
+      btn.appendChild(hint);
+    }
+    btn.addEventListener("click", function () {
+      if (c.set) { state[c.set] = true; }
+      if (c.log) { picked.push(c.log); }
+      render(c.go);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    choicesEl.appendChild(btn);
+  });
+
+  // Restart the fade animation.
+  storyEl.style.animation = "none";
+  void storyEl.offsetWidth;
+  storyEl.style.animation = "";
+}
+
+function restart() {
+  state = {};
+  picked = [];
+  render("cold1");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+document.getElementById("restart").addEventListener("click", restart);
+render("cold1");
+</script>
+</body>
+</html>
