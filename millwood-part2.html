@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Millwood: Part Two</title>
+<style>
+  :root {
+    --bg: #0c0f0e;
+    --bg2: #121715;
+    --ink: #d8d5c9;
+    --ink-dim: #9a978a;
+    --accent: #b08d4f;
+    --accent-dim: #6e5a33;
+    --choice-bg: #171d1a;
+    --choice-hover: #1f2723;
+    --line: #2a322d;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(1200px 700px at 50% -10%, #1a211d 0%, var(--bg) 55%) fixed, var(--bg);
+    color: var(--ink);
+    font-family: Georgia, "Times New Roman", serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  header {
+    width: 100%;
+    max-width: 760px;
+    padding: 28px 24px 0 24px;
+    text-align: center;
+  }
+  header .kicker {
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+  }
+  header h1 {
+    margin: 8px 0 2px 0;
+    font-size: 40px;
+    font-weight: normal;
+    letter-spacing: 6px;
+    color: var(--ink);
+  }
+  header .sub {
+    font-style: italic;
+    color: var(--ink-dim);
+    font-size: 15px;
+    margin-bottom: 14px;
+  }
+  #chapterline {
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    padding: 8px 0;
+    min-height: 16px;
+  }
+  #meters {
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    padding: 7px 0 0 0;
+    min-height: 14px;
+  }
+  #meters b { color: var(--accent); font-weight: normal; }
+  main {
+    width: 100%;
+    max-width: 760px;
+    padding: 30px 24px 10px 24px;
+    flex: 1;
+  }
+  #story {
+    font-size: 19px;
+    line-height: 1.75;
+    animation: fadein 0.6s ease;
+  }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  #story p { margin: 0 0 18px 0; }
+  #story p.variant { color: #c6c2b2; }
+  #story .dialogue { color: #e6e2d2; }
+  #story .years {
+    text-align: center;
+    font-size: 30px;
+    letter-spacing: 8px;
+    color: var(--accent);
+    margin: 26px 0;
+  }
+  #story .endmark {
+    text-align: center;
+    color: var(--ink-dim);
+    font-style: italic;
+    margin-top: 30px;
+  }
+  #story .endingname {
+    text-align: center;
+    font-size: 24px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    margin: 10px 0 22px 0;
+  }
+  #choices { margin-top: 26px; display: flex; flex-direction: column; gap: 10px; }
+  button.choice {
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: 15px;
+    text-align: left;
+    background: var(--choice-bg);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--accent-dim);
+    padding: 13px 16px;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  button.choice:hover, button.choice:focus {
+    background: var(--choice-hover);
+    border-left-color: var(--accent);
+    outline: none;
+  }
+  button.choice .hint {
+    display: block;
+    font-size: 12px;
+    color: var(--ink-dim);
+    margin-top: 3px;
+    font-style: italic;
+    font-family: Georgia, serif;
+  }
+  footer {
+    width: 100%;
+    max-width: 760px;
+    padding: 18px 24px 30px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid var(--line);
+    margin-top: 26px;
+  }
+  footer .note {
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+  }
+  #restart {
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    background: none;
+    border: 1px solid var(--line);
+    color: var(--ink-dim);
+    padding: 8px 14px;
+    cursor: pointer;
+  }
+  #restart:hover { color: var(--ink); border-color: var(--accent-dim); }
+  ul.recap {
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--ink-dim);
+    padding-left: 20px;
+  }
+  ul.recap li { margin-bottom: 6px; }
+  @media (max-width: 560px) {
+    header h1 { font-size: 30px; letter-spacing: 4px; }
+    #story { font-size: 17px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">An interactive story · Part Two</div>
+  <h1>MILLWOOD</h1>
+  <div class="sub">Adapted from the novel draft by Cody Moore</div>
+  <div id="chapterline">2004</div>
+  <div id="meters"></div>
+</header>
+<main>
+  <div id="story"></div>
+  <div id="choices"></div>
+</main>
+<footer>
+  <div class="note">A work of fiction. Any resemblance is the town's fault.</div>
+  <button id="restart" type="button">Start over</button>
+</footer>
+<script>
+"use strict";
+
+// State: two meters that choices move, plus flags, plus a log of what the
+// player picked, shown back on the ending screen.
+//   exposure: how visible Greg is to the wrong people. High is dangerous.
+//   trust:    how solid the family is. Low trust breaks the ending.
+var state = { exposure: 0, trust: 2 };
+var flags = {};
+var picked = [];
+
+function exposureWord(v) {
+  if (v <= 0) { return "invisible"; }
+  if (v === 1) { return "a name on paper"; }
+  if (v === 2) { return "noticed"; }
+  if (v === 3) { return "watched"; }
+  return "hunted";
+}
+
+function trustWord(v) {
+  if (v <= 0) { return "broken"; }
+  if (v === 1) { return "cracked"; }
+  if (v === 2) { return "steady"; }
+  if (v === 3) { return "strong"; }
+  return "unshakable";
+}
+
+// Each scene: chapter (header line), text (array of paragraphs; a paragraph
+// may be {t: "...", if: "flagname"} or {t: "...", ifnot: "flagname"} or
+// {t: "...", variant: true}), choices (array of {label, hint, go, set, fx, log}).
+// A scene may instead have route: a function returning the next scene id,
+// for state gates. An ending scene has ending: {name, kind}.
+var scenes = {
+
+/* ---------------- The Wedding and the Good Years ---------------- */
+
+wed1: {
+  chapter: "2004 · Napa Valley",
+  text: [
+    { t: "2004", years: true },
+    "The aisle ran straight through the garden toward a tall grey stone gazebo, its rounded metal top wrapped in climbing roses and wildflowers. White chairs waited on the grass. Behind it all, vineyard hills rolled out under a wide blue sky.",
+    "They had married at the same Napa resort where Greg had taken Emma after the bar exam, and the day was a blur of celebration. By the time they got back to their room they were drunk, emotional, and happy.",
+    { t: "\"Was it everything you hoped it would be?\" Greg asked, running his fingers through her hair.", dialogue: true },
+    { t: "\"It was. It really was,\" she whispered. \"Our families got along great, too. Your grandma is so adorable.\"", dialogue: true },
+    { t: "\"She's the best. I'm just happy she was able to make it down here,\" Greg said. \"I have to take you up to Oregon to see her sometime. You'd love it there.\"", dialogue: true }
+  ],
+  choices: [
+    { label: "\"Next summer. I promise.\"", hint: "Oregon, on the calendar, in ink.", go: "wed2", fx: { trust: 1 }, log: "At the wedding, Greg promised Emma Oregon the very next summer." },
+    { label: "\"Sometime,\" Greg says, and kisses her", hint: "Life has a way of eating somedays.", go: "wed2", log: "At the wedding, Oregon stayed a someday. Somedays have a price." }
+  ]
+},
+
+wed2: {
+  chapter: "2005 to 2009 · The Good Years",
+  text: [
+    "Next summer came and went. So did the one after that. Greg took a new job as an analyst for a large hedge fund and his pay jumped. Emma was incredible at hers. She helped navigate the buyout of the startup she had joined, her shares paid out over a million dollars, and the new owners kept her at a much higher salary.",
+    "Neither of them drove an old car anymore. A Mercedes SUV for Emma. A Mercedes sedan for Greg. A gorgeous condo. Talk of a vacation home.",
+    "Greg was making more money than he had ever pictured. The question, the one nobody asks out loud in the good years, was how hard to lean on it."
+  ],
+  choices: [
+    { label: "Lean in. Take the bigger book of business", hint: "More clients, more money, more of Greg's name on more paper.", go: "grief1", fx: { exposure: 1 }, log: "In the good years, Greg leaned in and put his name on more paper." },
+    { label: "Bank it. Live below the money", hint: "The Corolla years taught him something.", go: "grief1", log: "In the good years, Greg banked the money and kept his name quiet." }
+  ]
+},
+
+grief1: {
+  chapter: "2009 · The Phone Call",
+  text: [
+    "Five years after the wedding, Greg's phone started ringing. Emma heard him talking as she walked out of their room, and he did not sound happy. Fifteen minutes later he came back, visibly upset.",
+    { t: "\"It's my grandma. She passed away last night,\" he said, still looking down at his phone. \"It was a heart attack, my dad said. I can't believe it. She was doing good, as far as I knew.\"", dialogue: true },
+    "The guilt arrived right on schedule. Five years since he had seen her. Calls only on holidays. All that time he kept thinking they would go up to Oregon soon.",
+    { t: "\"I'm such an asshole,\" he said, sitting down hard on the edge of the bed.", dialogue: true },
+    { t: "\"You are not an asshole. Life just happens,\" Emma said, sitting next to him. \"I know your grandma was so proud of you. She told me so. Dad said the memorial will be in a few weeks, at her place. We'll take two or three weeks off. We'll be there for your family, and honestly, we need the break too.\"", dialogue: true }
+  ],
+  choices: [
+    { label: "Book the long trip. All three weeks", hint: "Some debts you pay in time.", go: "oregon1", fx: { trust: 1 }, log: "For the memorial, Greg took the full three weeks. Emma noticed." },
+    { label: "Fly in, fly out. Four days, no more", hint: "The fund cannot spare him. That is what he tells himself.", go: "oregon1", fx: { trust: -1 }, log: "For the memorial, Greg gave Oregon four days. Emma noticed that too." }
+  ]
+},
+
+oregon1: {
+  chapter: "2009 · Eugene, Oregon",
+  text: [
+    "The alarm went off at five. They had packed the night before, and before long they were in the air heading north.",
+    "The airport in Eugene was nothing like the one they had left. It was tiny in comparison. The plane landed smooth, and they stepped out into cool, clean air. It was September. The colors were amazing everywhere.",
+    { t: "\"This place is like the size of a grocery store,\" Greg said, as they got settled into the rental car. \"I forgot how small it really is. I love it.\"", dialogue: true },
+    "They drove past the campus and through downtown, got coffee, looked in the shops. Fall decorations were going up. Even one of the biggest cities in Oregon was tiny next to what Emma knew in California, and she loved it. That night they stayed at the Valley River Inn, in a room with a balcony over the river."
+  ],
+  choices: [
+    { label: "\"Tomorrow, Millwood,\" Greg says", hint: "His grandma's town. The place from all the summer stories.", go: "millwood1", log: "In Eugene, Greg pointed the car toward Millwood and his whole childhood." }
+  ]
+},
+
+millwood1: {
+  chapter: "2009 · Millwood",
+  text: [
+    "The drive over was beautiful. Emma had never seen so many trees. As they climbed a little in elevation she could feel the window glass go cold against her hand.",
+    { t: "\"Okay, I am really getting Twilight vibes here now,\" she said.", dialogue: true },
+    "Millwood opened up slow. One main street, cute shops, a river cutting right through the middle of town with a small bridge over it. Clean streets. Buildings looked after. A town of just under ten thousand people who were proud of their home, even if the home had seen better decades.",
+    "Their place for the stay was a cluster of little renovated cabins a few minutes past town. Cabin number nine. A leather couch, a big fireplace with the fire already laid and waiting, a small kitchen, a coffee maker.",
+    { t: "\"Dear God, it is perfect,\" Emma said. \"This is literally the definition of cozy. I am in love with this place.\"", dialogue: true }
+  ],
+  choices: [
+    { label: "Light the fire. Stay in, just the two of you", hint: "The memorial is tomorrow. Tonight is theirs.", go: "memorial1", fx: { trust: 1 }, log: "In Millwood, Greg chose the fire and Emma over the town. It mattered later." },
+    { label: "Walk into town for dinner at the hotel", hint: "Elk on the menu, Oregon wine, the town showing off.", go: "memorial1", log: "In Millwood, Greg and Emma let the town feed them the first night." }
+  ]
+},
+
+memorial1: {
+  chapter: "2009 · The Memorial",
+  text: [
+    "The next day they had breakfast with Greg's parents at a small diner, and then the memorial. Greg pulled his tie off afterward, surprised at himself.",
+    { t: "\"That went well, actually. I thought it was going to be a lot harder on me.\"", dialogue: true },
+    { t: "\"You did great, babe. It was a beautiful ceremony. Now what would you like to do with the rest of the day?\"", dialogue: true },
+    { t: "\"I was actually thinking we could go mushroom picking. I know that sounds weird, but it was something my grandma and I did together, every time we visited.\"", dialogue: true },
+    "Two hours later, with new boots, a knife, and a basket Emma called adorable, they were on a local trail. Greg showed her what to look for. Golden color. A stem that is solid, not hollow.",
+    { t: "\"Oh! I think I see one. It's golden!\"", dialogue: true },
+    "Greg bent down, got a good look, and cut it at the base.",
+    { t: "\"Good job, Em. You found your first chanterelle.\"", dialogue: true },
+    "She beamed like a kid who had found buried treasure. The basket filled as the sun went down, and something in Greg, some old summer-kid part of him, quietly made a decision about this town."
+  ],
+  choices: [
+    { label: "\"We could buy a place here someday,\" Greg says", hint: "Say it out loud. Make it real.", go: "crash1", fx: { trust: 1 }, log: "On the mushroom trail, Greg said the quiet part out loud: Millwood, someday." },
+    { label: "Keep it as a good memory and drive on", hint: "California is still their life. For now.", go: "crash1", log: "On the mushroom trail, Greg kept Millwood as a memory. The town waited anyway." }
+  ]
+},
+
+/* ---------------- 2008 to 2020: The Money ---------------- */
+
+crash1: {
+  chapter: "2008 to 2012 · The Crash",
+  text: [
+    "Then the crash came, and it came for everyone. Funds folded. Men Greg had eaten lunch with for years were suddenly updating resumes. But a crash is also a sale, if you have cash and nerve.",
+    "Millwood, already hurting since the mill closed, was selling for almost nothing. Buildings on the main street. Land on the river. Greg started buying. A building here. A parcel there. He told himself it was an investment. Some part of him knew it was also the mushroom trail, and his grandma, and every summer of his childhood.",
+    "His own money only stretched so far. Other people's money stretched a lot further."
+  ],
+  choices: [
+    { label: "Buy slow, with his own money only", hint: "Less land. Clean paper. Nobody to answer to.", go: "crash2", log: "In the crash, Greg bought Millwood slow, with his own money only." },
+    { label: "Bring in investors he knows by name", hint: "Faster, and every dollar has a face he can look at.", go: "crash2", fx: { exposure: 1 }, log: "In the crash, Greg brought in investors, but only men he knew by name." },
+    { label: "Take the private money. All of it", hint: "A fund out of Miami offering terms too good to check too hard.", go: "crash2", fx: { exposure: 2 }, log: "In the crash, Greg took private money on terms too good to check too hard." }
+  ]
+},
+
+crash2: {
+  chapter: "2012 · The Quiet Money",
+  text: [
+    "One pot of money was different from the rest. It came through two layers of companies. The returns it wanted were oddly patient. The man who brought it to Greg, a friendly intermediary named Sal, never once asked about Millwood itself. He asked about Greg. Where he lived. Where he vacationed. Family.",
+    "Sal had a second tranche ready. Bigger. The paperwork was thin, and Sal smiled when Greg noticed.",
+    { t: "\"You ask a lot of questions for a man getting rich,\" Sal said, still smiling.", dialogue: true }
+  ],
+  choices: [
+    { label: "\"Then you won't mind answering a few\"", hint: "Where does this money sleep at night? Push him.", go: "gate_early", fx: { exposure: -1 }, set: "asked", log: "Face to face with the quiet money, Greg asked where it came from." },
+    { label: "Sign. Money is money", hint: "The town is not going to rebuild itself.", go: "gate_early", fx: { exposure: 2 }, log: "Face to face with the quiet money, Greg signed and did not ask." },
+    { label: "Walk away from Sal entirely", hint: "Give the tranche back. Eat the slower road.", go: "gate_early", fx: { trust: 1 }, set: "walked", log: "Greg walked away from Sal and the quiet money entirely." }
+  ]
+},
+
+gate_early: {
+  route: function () { return state.exposure >= 3 ? "end_bad" : "build1"; }
+},
+
+end_bad: {
+  chapter: "2012 · The End, Early",
+  ending: { name: "Ending: The Quiet Money", kind: "bad" },
+  text: [
+    "Here is where it went wrong, and it went wrong right here, in a good year, with a pen in Greg's hand.",
+    "The quiet money was never quiet. It was cartel money being washed through men like Greg, men with clean names and clean towns, and every signature he put on that thin paperwork tied his name, his fund, and eventually his family to people who collect their debts in person.",
+    "It did not take the FBI to find it. It took a rival, a leak, and one bad winter. By the time Greg understood what he had been holding, there was no version of the story where he got to explain that he had not known. He had not known because he had chosen not to ask. That is not innocence. That is just greed with its eyes closed.",
+    "Emma learned the shape of it from federal agents at her office, not from her husband. The marriage did not survive being the last to know. Millwood got sold off in pieces to pay lawyers. And somewhere far south, men who never forget a name kept his, filed under useful, and then under finished.",
+    "The story ends here, years before the lake, because this is where Greg ended it. Everything after this would only have been the bill coming due."
+  ],
+  choices: [
+    { label: "See how your story ended", go: "recap" }
+  ]
+},
+
+build1: {
+  chapter: "2012 to 2019 · Building Millwood",
+  text: [
+    "The years did what Greg's spreadsheets said they would. He bought the main street buildings while they were cheap and leased them back to life. A bakery. A hardware store that had been dark for a decade. New businesses followed the money in, the way they always do.",
+    { t: "Millwood started to look like a town with a future again, and the name over all of it was Stanton.", variant: true },
+    "Ryan grew up tall and funny and hopeless at sitting still. His little brother Kevin followed him everywhere like it was a job. Emma ran legal for people who could actually pay for it and discovered, some days, that she enjoyed winning a little too much.",
+    "And out on the river, on the biggest parcel Greg owned, an idea kept growing. A resort. The kind of place that would change Millwood forever."
+  ],
+  choices: [
+    { label: "Bring Ryan into the business early", hint: "Teach him the buildings, the books, the town.", go: "covid1", fx: { trust: 1 }, set: "ryan_in", log: "Greg brought Ryan into the Millwood business early, books and all." },
+    { label: "Keep the boys clear of the money", hint: "Let them just be kids. The money is his weight, not theirs.", go: "covid1", log: "Greg kept his sons clear of the money and carried it alone." }
+  ]
+},
+
+covid1: {
+  chapter: "2020 · The Move",
+  text: [
+    "When Covid hit, the city stopped feeling like a place to raise a family and started feeling like a trap with good restaurants. Greg was pushing fifty, rich enough to semi-retire, and tired in a way sleep did not fix.",
+    "So they did it. They moved to Millwood. Full time. The crazy big city life traded for trees, a river, and a main street Greg mostly owned.",
+    "Ryan was a senior in high school, all long legs and big plans. Kevin was a few years behind him. Emma took the move the way she took everything, head-on, and started learning the town's business the way she had once learned the law.",
+    "For one whole season, it worked. It honestly worked. And then Greg opened an old file box he had shipped from the California office, looking for the resort parcel survey."
+  ],
+  choices: [
+    { label: "Open the box", go: "resort1" }
+  ]
+},
+
+resort1: {
+  chapter: "2020 · The Old File",
+  text: [
+    "The resort planning was the fun part. Architects. Site walks on the river parcel. Emma arguing, happily and at length, about where the lodge should sit.",
+    "The file box was not the fun part. Inside it, under the survey, sat a folder Greg had not looked at in years: one of his old investments, a fund position that had gone bad and been written off. Sal's fund. The quiet money.",
+    "He sat at the kitchen table that night with the folder open and a laptop beside it, and for the first time he did the work he should have done in 2012. Shell company. Then another. Then a name that appeared in a federal indictment out of Texas, in a case about a cartel's money looking for clean places to sleep.",
+    "The failed investment had not just failed. Some of the money behind it had belonged to a drug cartel, and Greg Stanton's name was on the paperwork that had moved it."
+  ],
+  choices: [
+    { label: "Wake Emma. Tell her tonight, all of it", hint: "She is a lawyer. She is his wife. Both of those matter.", go: "emma1", set: "told_emma", fx: { trust: 1 }, log: "The night Greg found the cartel money, he woke Emma and told her all of it." },
+    { label: "Close the folder. Handle it himself first", hint: "Protect her. That is what he calls it, anyway.", go: "emma1", fx: { exposure: 1 }, log: "The night Greg found the cartel money, Greg closed the folder and handled it alone." }
+  ]
+},
+
+emma1: {
+  chapter: "2020 · Emma",
+  text: [
+    { t: "Emma listened the way she listened in depositions, still and total, and then she asked questions for two hours. When she finally spoke as his wife instead of his lawyer, her voice was very quiet. \"You should have asked in 2012. You know that.\" \"I know it now,\" Greg said. And she took his hand anyway, because they were in it, whatever it was.", if: "told_emma", variant: true },
+    { t: "Greg told Emma a smaller version three days later, after she found the folder herself. Emma Stanton had built a career on noticing when a story had been edited. \"You told me the shape of it,\" she said. \"Not the size of it. There is a difference, Greg, and you know there is.\" The folder stayed open on the table between them for a long time.", ifnot: "told_emma", variant: true },
+    "Emma took the search for answers personally after that. She had contacts Greg did not. Former colleagues. A federal prosecutor she had beaten once and earned the respect of. Quietly, carefully, she started pulling threads.",
+    "The threads, it turned out, were already being pulled from the other end."
+  ],
+  choices: [
+    { label: "The weeks that followed", go: "danger1" }
+  ]
+},
+
+danger1: {
+  chapter: "2021 · Signs",
+  text: [
+    "It started small, the way bad weather starts. A grey sedan parked too long across from the house, two mornings running. Hang-up calls on the landline nobody used. A stranger at the diner asking the waitress, casual as anything, whether the Stantons still lived up the hill.",
+    "They had found him in Oregon. Whatever Greg had been to them, an asset, an account, a loose end, they had decided he was running. Men like that do not send letters when they decide something like that."
+  ],
+  choices: [
+    { label: "Take it to the FBI, through Emma's contact", hint: "Walk in before they knock. It changes what you are.", go: "danger2", set: "fbi", log: "When the signs started, Greg and Emma took it to the FBI themselves." },
+    { label: "Hire quiet security and say nothing", hint: "Cameras, a gate, a man in a truck. Keep it inside the family.", go: "danger2", fx: { exposure: 1 }, log: "When the signs started, Greg hired quiet security and told no one." },
+    { label: "Refuse to live scared. Change nothing", hint: "Millwood is home. He will not be run out of it.", go: "danger2", fx: { exposure: 2 }, log: "When the signs started, Greg refused to change a single thing." }
+  ]
+},
+
+danger2: {
+  chapter: "2021 · The Visit",
+  text: [
+    "The visit, when it came, was polite. That was the worst part. A man in a clean jacket, at the cafe on Main Street, coffee gone cold in front of him because he had not come to drink it.",
+    "He explained, reasonably, like a man discussing weather, that there had been losses. That the losses had been traced. That Mr. Stanton had enjoyed the use of certain funds and that accounts, in the end, must be settled. He never raised his voice. He never said the word cartel. He did not have to.",
+    "He stood to leave, straightened his jacket, and told Greg to think about his family. Then he walked out into a Millwood afternoon, past the bakery Greg had saved, like any other tourist."
+  ],
+  choices: [
+    { label: "Let him talk, and remember every word for the FBI", hint: "Names, dates, the shape of the threat. Evidence.", go: "lake2", set: "evidence", fx: { exposure: -1 }, log: "At the visit, Greg stayed calm and memorized every word as evidence." },
+    { label: "Offer to pay. Whatever it takes, pay it", hint: "Money solved everything else in his life.", go: "lake2", fx: { exposure: 1 }, log: "At the visit, Greg offered to pay whatever they asked." },
+    { label: "Tell him to get out of his town", hint: "Loud enough for the cafe to hear.", go: "lake2", fx: { exposure: 2 }, log: "At the visit, Greg told the man to get out of his town, loudly." }
+  ]
+},
+
+/* ---------------- The Lake, and What It Cost ---------------- */
+
+lake2: {
+  chapter: "2021 · The Lake",
+  text: [
+    "It was not Greg they took. That was the arithmetic of men like that. You do not kill the account. You kill what the account loves, and then the account pays forever.",
+    "Ryan was seventeen, a senior, out at the lake in the cold morning with his shotgun, the way half the boys in Millwood grew up. He never saw the reeds. He never stood a chance, and he was lost in thought when it happened, the way young men are when the woods are quiet.",
+    "The town did what towns do. It grieved, and it guessed. Suspicion settled, unfairly and hard, on Miles Weber, a fellow student who had been in the same area that morning. The Stantons spent their money and their power hunting for a killer, and for a while Miles was the shape the hunt wore.",
+    "But Greg knew. Greg had known since the cafe, since the cold coffee and the clean jacket. His son was dead because of paperwork he had signed a decade ago in a good year, because of money he had not asked about."
+  ],
+  choices: [
+    { label: "Tell Emma the whole truth of it", hint: "Whose fault. All the way down. No editing this time.", go: "blame1", fx: { trust: 1 }, set: "full_truth", log: "After Ryan, Greg told Emma the whole truth, all the way down." },
+    { label: "Carry the worst part alone", hint: "She has buried a son. He will not hand her this too.", go: "blame1", fx: { trust: -2 }, log: "After Ryan, Greg carried the worst part of the truth alone." }
+  ]
+},
+
+blame1: {
+  chapter: "2021 · The Blame",
+  text: [
+    "Emma's whole life blew up in the telling. Her son's death was tied to her husband. Not by his hand. By his signature. By his incuriosity, in a good year, with a pen.",
+    "She struggled, honestly and for a long time, not to fully blame him. Some nights she managed it. Some nights she stood in Ryan's doorway and did not manage it at all. Greg did not argue with either version of her. He had run the numbers on his own guilt a thousand times, and the numbers never once came out in his favor.",
+    { t: "\"I had no idea,\" he said, the one true thing he owned. \"No idea any of it was theirs.\"", dialogue: true },
+    { t: "\"I believe you,\" Emma said. \"That is the hell of it, Greg. I believe you, and it does not change the arithmetic.\"", dialogue: true }
+  ],
+  choices: [
+    { label: "Face what comes next, together or not", go: "gate_family" }
+  ]
+},
+
+gate_family: {
+  route: function () { return state.trust <= 0 ? "bitter1" : "plan1"; }
+},
+
+bitter1: {
+  chapter: "2022 · Separate Roads",
+  text: [
+    "There are wounds a marriage can carry and wounds it cannot, and the difference is usually honesty, and when it arrived, and how much of it there was.",
+    "Emma did the math the way Greg had taught her to without ever meaning to. Kevin still had a whole life to live, and she would not raise it inside the blast radius of Greg's past. She took Kevin, and the resort land stayed Greg's, and Millwood watched the Stantons divide the way the town had once watched them arrive.",
+    "Greg did not fight her. That was the last honest gift he had to give. He signed what she put in front of him, the way he had once signed for Sal, except this time he read every word."
+  ],
+  choices: [
+    { label: "What remains", go: "end_bitter" }
+  ]
+},
+
+end_bitter: {
+  chapter: "2022 and After · The Long Quiet",
+  ending: { name: "Ending: The Long Quiet", kind: "bittersweet" },
+  text: [
+    "Greg still disappeared in the end. The FBI contact Emma had cultivated saw to that much. A new name, a small town two time zones away, a job that needed nothing from his old talents. The cartel was never rolled up. There was no raid, no trap, no evidence strong enough. Men in clean jackets still drink coffee in Millwood some afternoons, and the town still locks its doors a little earlier than it used to.",
+    "Emma raised Kevin in a place with no lake in it. She never remarried. She never told Kevin the whole of it, which means she ended up carrying a version of Greg's sin herself, the edited story, the smaller version. Life is funny that way. It is not fair, but it is funny.",
+    "Greg checks in on them the only way he safely can. A photograph in a newspaper, once. A graduation program mailed to a dead drop by an old friend. A boy who looks like Ryan, laughing, taller every year.",
+    "He got to live. That is not nothing. It is just not the same as getting to be a hero, and it is nowhere near the same as getting his family back."
+  ],
+  choices: [
+    { label: "See how your story ended", go: "recap" }
+  ]
+},
+
+/* ---------------- The Trap ---------------- */
+
+plan1: {
+  chapter: "2021 · The Plan",
+  text: [
+    "It was Emma who said it first, in the kitchen, at two in the morning, in the voice she used for closing arguments.",
+    { t: "\"They will never stop, Greg. Not while you are alive and findable. So we use that. You are the bait you have been your whole career. One more maneuver. The biggest one you have ever run, and this time we run it for the FBI.\"", dialogue: true },
+    "The plan had Greg's shape all over it. A final, extremely risky financial maneuver, loud enough and rich enough to pull the cartel's top people into the open, into rooms the FBI could wire, into accounts the FBI could freeze. And at the end of it, Greg Stanton would die. Publicly. Believably. A new identity waiting on the other side of the funeral.",
+    "The only question was how much of it Emma would carry with him."
+  ],
+  choices: [
+    { label: "Plan it together. Every step, both signatures", hint: "Partners. Like Stanford. Like Napa. Like always.", go: "prep1", fx: { trust: 1 }, set: "together", log: "The trap was planned the way the marriage was built: together, both signatures." },
+    { label: "Keep Emma outside the plan, for her safety", hint: "If it goes wrong, she can honestly say she knew nothing.", go: "prep1", fx: { trust: -1 }, log: "Greg kept Emma outside the trap, and called it protection." }
+  ]
+},
+
+prep1: {
+  chapter: "2022 · Setting the Bait",
+  text: [
+    "The maneuver took months. Greg built it the way he had built everything, out of patience and other people's greed. A resort financing package, huge and glittering, routed through the same kind of layered companies Sal had once used on him. Turnabout, with a wire on it.",
+    { t: "The FBI handler, a tired woman named Okafor who had buried two informants and intended to bury no more, laid out the rules. \"The trap only works if they come to you greedy, Mr. Stanton. And it only holds if we have their own words. Not yours. Theirs.\"", dialogue: true },
+    "Everything now depended on what the cartel believed, and on what Greg had already given the FBI to work with."
+  ],
+  choices: [
+    { label: "Run it exactly as planned", hint: "Slow, greedy, believable. Trust the build.", go: "gate_trap", log: "At the end, Greg ran the maneuver exactly as planned." },
+    { label: "Sweeten the bait at the last minute", hint: "More money on the table. Faster, louder, riskier.", go: "gate_trap", fx: { exposure: 1 }, log: "At the end, Greg sweetened the bait, louder and riskier." }
+  ]
+},
+
+gate_trap: {
+  route: function () { return (flags.evidence && state.exposure <= 3) ? "final1" : "bitter1"; }
+},
+
+final1: {
+  chapter: "2022 · The Funeral",
+  text: [
+    "They came greedy, the way Okafor said they would. Top men, in a room in Portland, saying the quiet parts into a wire because the resort money was too big to be careful around. Names. Routes. Accounts. Their own words, which was the only currency that was ever going to spend.",
+    "Three weeks later, Greg Stanton died. A single car, a wet road on the coast highway, a fire that left the kind of evidence grief does not examine too closely. The funeral was in Millwood, in the rain, and it was well attended. Emma wept in the front row like a woman whose husband was dead, because for every purpose the town would ever know, he was.",
+    "The raids came at dawn, two days after the funeral, in four states. Most of the top of the organization, taken in one morning, on evidence that started with a polite man in a cafe who had talked too long to the wrong hedge fund manager."
+  ],
+  choices: [
+    { label: "After", go: "end_best" }
+  ]
+},
+
+end_best: {
+  chapter: "After · Millwood",
+  ending: { name: "Ending: The Man in the Reeds, Reversed", kind: "best" },
+  text: [
+    "Emma and Kevin kept the resort, and the town, and the quiet life. The resort got built in the end, out on the river parcel, and if you stay there in the fall you can walk a trail where a woman once found her first chanterelle in a basket she called adorable.",
+    "People in Millwood consider Greg Stanton a hero, and for once the town gossip has the shape of the thing right. He got his family the only revenge that was ever actually on offer for Ryan. Not a man in the reeds. A morning of raids, and an organization with its head cut off, and a son's name cleared of every debt his father ever signed for.",
+    "Somewhere far away, a man with a new name and a quiet job checks in on them the only way he can. A photo passed through an old friend. A headline about the resort. A tall boy, graduating, laughing, alive.",
+    "He cannot go home. That is the price, and he pays it every day without arguing, the way he once paid every other bill his signature ever created. But the lake is quiet now. The reeds are just reeds. And nobody is waiting in them.",
+    { t: "Part Three?", endmark: true }
+  ],
+  choices: [
+    { label: "See how your story ended", go: "recap" }
+  ]
+},
+
+recap: {
+  chapter: "End of Part Two",
+  recap: true,
+  text: [
+    "That is where Part Two ends."
+  ],
+  choices: [
+    { label: "Play it again", hint: "Different choices, different Millwood.", go: "__restart" }
+  ]
+}
+
+};
+
+var storyEl = document.getElementById("story");
+var choicesEl = document.getElementById("choices");
+var chapterEl = document.getElementById("chapterline");
+var metersEl = document.getElementById("meters");
+var lastEnding = null;
+
+function paraVisible(p) {
+  if (typeof p === "string") { return true; }
+  if (p.if && !flags[p.if]) { return false; }
+  if (p.ifnot && flags[p.ifnot]) { return false; }
+  return true;
+}
+
+function renderMeters() {
+  metersEl.innerHTML = "Exposure: <b>" + exposureWord(state.exposure) + "</b> &nbsp;·&nbsp; Family trust: <b>" + trustWord(state.trust) + "</b>";
+}
+
+function render(id) {
+  if (id === "__restart") { restart(); return; }
+  var scene = scenes[id];
+  if (!scene) { return; }
+  if (scene.route) { render(scene.route()); return; }
+  chapterEl.textContent = scene.chapter || "";
+  renderMeters();
+  storyEl.innerHTML = "";
+  choicesEl.innerHTML = "";
+
+  if (scene.ending) {
+    lastEnding = scene.ending;
+    var en = document.createElement("p");
+    en.className = "endingname";
+    en.textContent = scene.ending.name;
+    storyEl.appendChild(en);
+  }
+
+  scene.text.forEach(function (p) {
+    if (!paraVisible(p)) { return; }
+    var el = document.createElement("p");
+    if (typeof p === "string") {
+      el.textContent = p;
+    } else {
+      el.textContent = p.t;
+      if (p.variant) { el.className = "variant"; }
+      if (p.dialogue) { el.className = "dialogue"; }
+      if (p.years) { el.className = "years"; }
+      if (p.endmark) { el.className = "endmark"; }
+    }
+    storyEl.appendChild(el);
+  });
+
+  if (scene.recap) {
+    var eh = document.createElement("p");
+    eh.textContent = lastEnding ? ("You reached: " + lastEnding.name + ".") : "You reached the end.";
+    storyEl.appendChild(eh);
+    var mh = document.createElement("p");
+    mh.textContent = "Final state: exposure " + state.exposure + " (" + exposureWord(state.exposure) + "), family trust " + state.trust + " (" + trustWord(state.trust) + ").";
+    storyEl.appendChild(mh);
+    var h = document.createElement("p");
+    h.textContent = "The road you took:";
+    storyEl.appendChild(h);
+    var ul = document.createElement("ul");
+    ul.className = "recap";
+    picked.forEach(function (item) {
+      var li = document.createElement("li");
+      li.textContent = item;
+      ul.appendChild(li);
+    });
+    storyEl.appendChild(ul);
+    var end = document.createElement("p");
+    end.className = "endmark";
+    end.textContent = "End of Part Two.";
+    storyEl.appendChild(end);
+  }
+
+  scene.choices.forEach(function (c) {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "choice";
+    btn.textContent = c.label;
+    if (c.hint) {
+      var hint = document.createElement("span");
+      hint.className = "hint";
+      hint.textContent = c.hint;
+      btn.appendChild(hint);
+    }
+    btn.addEventListener("click", function () {
+      if (c.set) { flags[c.set] = true; }
+      if (c.fx) {
+        if (c.fx.exposure) { state.exposure += c.fx.exposure; }
+        if (c.fx.trust) { state.trust += c.fx.trust; }
+      }
+      if (c.log) { picked.push(c.log); }
+      render(c.go);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    choicesEl.appendChild(btn);
+  });
+
+  storyEl.style.animation = "none";
+  void storyEl.offsetWidth;
+  storyEl.style.animation = "";
+}
+
+function restart() {
+  state = { exposure: 0, trust: 2 };
+  flags = {};
+  picked = [];
+  lastEnding = null;
+  render("wed1");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+document.getElementById("restart").addEventListener("click", restart);
+render("wed1");
+</script>
+</body>
+</html>
